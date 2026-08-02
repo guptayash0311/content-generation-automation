@@ -123,7 +123,7 @@ class TrendAnalysisAgent(BaseAgent):
                 user_message=user_message,
                 response_model=TopicExtractionResponse,
                 temperature=0.2,
-                max_tokens=4000,
+                max_tokens=2000,
             )
 
         except Exception as exc:

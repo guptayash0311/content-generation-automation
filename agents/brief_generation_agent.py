@@ -97,7 +97,7 @@ class BriefGenerationAgent(BaseAgent):
             user_message=user_message,
             response_model=ReelBriefLLMResponse,
             temperature=0.65,   # Slightly higher temperature for creative brief writing
-            max_tokens=3000,
+            max_tokens=2000,
         )
 
         brief = ReelBrief(

@@ -127,7 +127,7 @@ class RankingAgent(BaseAgent):
             user_message=user_message,
             response_model=TopicScoreResponse,
             temperature=0.1,
-            max_tokens=2048,
+            max_tokens=1024,
         )
 
         scores = {
