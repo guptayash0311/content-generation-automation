@@ -1,4 +1,4 @@
-# AI Content Intelligence Platform
+# AI Content Intelligence Platform - By Yash Gupta
 
 > Autonomous AI research agent that delivers production-ready Instagram Reel Briefs directly to your inbox — every Monday morning and instantly when something major breaks.
 
