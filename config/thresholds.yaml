@@ -1,0 +1,39 @@
+# ============================================================
+# Scoring Thresholds for AI Content Intelligence Platform
+# ============================================================
+
+# ── Priority Workflow Gate ────────────────────────────────────
+# ALL listed dimensions must score >= threshold for an email
+# to be triggered. Any single dimension below threshold = silent exit.
+priority:
+  threshold: 7.0
+  dimensions:
+    - industry_impact
+    - virality_score
+    - educational_value
+    - instagram_suitability
+    - visual_demo_potential
+
+# ── Weekly Workflow ───────────────────────────────────────────
+weekly:
+  # Topics emailed within this window are suppressed (dedup)
+  cooldown_days: 14
+  # Minimum raw items needed to proceed with analysis
+  min_items_required: 5
+  # Cap on number of topics sent to the RankingAgent
+  max_topics_to_rank: 20
+  # Number of Reel Briefs to generate
+  briefs_to_generate: 2
+  # Number of top trends to include in the email
+  top_trends_count: 5
+
+# ── Score Weights (must sum to 1.0) ──────────────────────────
+score_weights:
+  virality_score: 0.15
+  novelty_score: 0.20
+  engineering_impact: 0.15
+  business_impact: 0.10
+  educational_value: 0.15
+  visual_demo_potential: 0.10
+  instagram_suitability: 0.10
+  community_interest: 0.05

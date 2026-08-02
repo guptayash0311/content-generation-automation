@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Weekly AI Content Radar</title>
+  <style>
+    /* ── Reset ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.6; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Container ── */
+    .wrapper { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+
+    /* ── Header ── */
+    .header { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 50%, #0d1117 100%); border: 1px solid #30363d; border-radius: 16px; padding: 40px 32px; margin-bottom: 24px; text-align: center; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at center, rgba(88,101,242,0.12) 0%, transparent 70%); pointer-events: none; }
+    .header-badge { display: inline-block; background: linear-gradient(135deg, #5865f2, #9333ea); border-radius: 20px; padding: 4px 14px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; margin-bottom: 16px; }
+    .header h1 { font-size: 28px; font-weight: 800; color: #f0f6fc; margin-bottom: 8px; }
+    .header .subtitle { color: #8b949e; font-size: 14px; }
+    .header .week-range { display: inline-block; background: rgba(88,101,242,0.15); border: 1px solid rgba(88,101,242,0.3); border-radius: 8px; padding: 6px 16px; margin-top: 14px; font-size: 13px; color: #a5b4fc; font-weight: 500; }
+
+    /* ── Section headers ── */
+    .section-header { display: flex; align-items: center; gap: 10px; margin: 32px 0 16px; }
+    .section-header .icon { font-size: 20px; }
+    .section-header h2 { font-size: 18px; font-weight: 700; color: #f0f6fc; }
+    .section-divider { height: 1px; background: linear-gradient(90deg, rgba(88,101,242,0.5), transparent); margin-bottom: 16px; }
+
+    /* ── Reel Brief Cards ── */
+    .brief-card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; margin-bottom: 20px; overflow: hidden; }
+    .brief-card-header { background: linear-gradient(135deg, #1e1b4b 0%, #161b22 100%); border-bottom: 1px solid #30363d; padding: 20px 24px; }
+    .brief-card-header .reel-number { display: inline-block; background: linear-gradient(135deg, #5865f2, #9333ea); border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .brief-card-header h3 { font-size: 20px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px; }
+    .brief-card-header .topic-label { color: #8b949e; font-size: 13px; }
+    .brief-card-body { padding: 24px; }
+
+    /* ── Brief sections ── */
+    .brief-section { margin-bottom: 20px; }
+    .brief-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #8b949e; margin-bottom: 8px; }
+    .brief-section-content { color: #c9d1d9; font-size: 14px; line-height: 1.7; }
+
+    /* ── Hook callout ── */
+    .best-hook { background: linear-gradient(135deg, rgba(88,101,242,0.1), rgba(147,51,234,0.1)); border: 1px solid rgba(88,101,242,0.35); border-left: 3px solid #5865f2; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+    .best-hook .hook-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #a5b4fc; margin-bottom: 6px; }
+    .best-hook .hook-text { font-size: 15px; font-weight: 600; color: #f0f6fc; font-style: italic; }
+
+    /* ── List styles ── */
+    .brief-list { list-style: none; }
+    .brief-list li { color: #c9d1d9; font-size: 14px; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; }
+    .brief-list li::before { content: '▸'; color: #5865f2; font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+    /* ── Metrics row ── */
+    .metrics-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .metric-chip { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 8px 14px; text-align: center; flex: 1; min-width: 100px; }
+    .metric-chip .metric-label { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .metric-chip .metric-value { font-size: 16px; font-weight: 700; color: #f0f6fc; }
+
+    /* ── Tags ── */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag { background: rgba(88,101,242,0.12); border: 1px solid rgba(88,101,242,0.25); border-radius: 20px; padding: 3px 10px; font-size: 12px; color: #a5b4fc; }
+    .tag.hashtag { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    /* ── CTA button ── */
+    .cta-box { background: linear-gradient(135deg, rgba(88,101,242,0.15), rgba(147,51,234,0.15)); border: 1px solid rgba(88,101,242,0.3); border-radius: 10px; padding: 14px 18px; margin-top: 4px; }
+    .cta-box .cta-label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .cta-box .cta-text { font-size: 14px; color: #c9d1d9; font-weight: 500; }
+
+    /* ── Score badge ── */
+    .score-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); border-radius: 20px; padding: 3px 12px; font-size: 12px; color: #6ee7b7; font-weight: 600; }
+
+    /* ── Teleprompter Script ── */
+    .teleprompter-box { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 14px; margin-top: 8px; }
+    .script-beat { background: #161b22; border: 1px solid #21262d; border-left: 3px solid #10b981; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+    .script-beat:last-child { margin-bottom: 0; }
+    .beat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+    .beat-section { background: rgba(16,185,129,0.15); color: #34d399; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .beat-overlay { background: rgba(88,101,242,0.15); color: #a5b4fc; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 8px; }
+    .beat-dialogue { font-size: 14px; font-weight: 600; color: #f0f6fc; line-height: 1.6; margin-bottom: 6px; }
+    .beat-action { font-size: 12px; color: #8b949e; font-style: italic; }
+
+    /* ── Top 5 Trends ── */
+    .trend-list { display: flex; flex-direction: column; gap: 12px; }
+    .trend-item { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px 18px; display: flex; gap: 14px; }
+    .trend-rank { font-size: 22px; font-weight: 800; color: #30363d; min-width: 28px; line-height: 1; padding-top: 2px; }
+    .trend-rank.top-3 { color: #5865f2; }
+    .trend-content h4 { font-size: 14px; font-weight: 700; color: #f0f6fc; margin-bottom: 4px; }
+    .trend-content p { font-size: 13px; color: #8b949e; line-height: 1.5; }
+    .trend-score { margin-top: 8px; display: inline-block; background: rgba(88,101,242,0.1); border-radius: 4px; padding: 2px 8px; font-size: 11px; color: #a5b4fc; font-weight: 600; }
+
+    /* ── Signal lists ── */
+    .signal-grid { display: flex; flex-direction: column; gap: 8px; }
+    .signal-item { background: #161b22; border: 1px solid #30363d; border-left: 3px solid #9333ea; border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: #c9d1d9; }
+
+    .event-grid { display: flex; flex-direction: column; gap: 8px; }
+    .event-item { background: #161b22; border: 1px solid #30363d; border-left: 3px solid #10b981; border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: #c9d1d9; }
+
+    /* ── References ── */
+    .ref-list { display: flex; flex-direction: column; gap: 4px; }
+    .ref-list a { font-size: 12px; color: #58a6ff; word-break: break-all; }
+
+    /* ── Footer ── */
+    .footer { margin-top: 40px; padding: 24px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; text-align: center; }
+    .footer p { font-size: 12px; color: #8b949e; line-height: 1.7; }
+    .footer .platform-name { font-weight: 700; color: #5865f2; }
+    .footer .generated-at { margin-top: 8px; font-size: 11px; color: #484f58; }
+
+    /* ── Dark mode (email clients that support it) ── */
+    @media (prefers-color-scheme: dark) {
+      body { background: #0d1117 !important; }
+    }
+
+    /* ── Mobile responsive ── */
+    @media (max-width: 600px) {
+      .wrapper { padding: 12px 8px; }
+      .header { padding: 28px 20px; }
+      .header h1 { font-size: 22px; }
+      .brief-card-body { padding: 16px; }
+      .metrics-row { flex-direction: column; }
+      .metric-chip { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="header">
+    <div class="header-badge">🤖 Weekly AI Content Radar</div>
+    <h1>Your AI Content Briefing</h1>
+    <p class="subtitle">Curated research · Ranked topics · Production-ready briefs</p>
+    <div class="week-range">
+      📅 {{ payload.week_start | format_date }} → {{ payload.week_end | format_date }}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       REEL BRIEFS (2)
+  ═══════════════════════════════════════════════════════════ -->
+  {% for brief in payload.reel_briefs %}
+  <div class="section-header">
+    <span class="icon">🎬</span>
+    <h2>Reel Brief {{ loop.index }}</h2>
+  </div>
+  <div class="section-divider"></div>
+
+  <div class="brief-card">
+    <div class="brief-card-header">
+      <div class="reel-number">Reel {{ loop.index }}</div>
+      <h3>{{ brief.title }}</h3>
+      <div class="topic-label">{{ brief.topic }}</div>
+    </div>
+    <div class="brief-card-body">
+
+      <!-- Metrics row -->
+      <div class="metrics-row">
+        <div class="metric-chip">
+          <div class="metric-label">Duration</div>
+          <div class="metric-value">{{ brief.estimated_reel_length_seconds }}s</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Shoot Time</div>
+          <div class="metric-value">~{{ brief.estimated_shoot_time_minutes }}min</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Audience</div>
+          <div class="metric-value" style="font-size:12px">{{ brief.target_audience[:20] }}</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Confidence</div>
+          <div class="metric-value" style="color:{% if brief.confidence_score >= 0.8 %}#10b981{% elif brief.confidence_score >= 0.6 %}#f59e0b{% else %}#ef4444{% endif %}">{{ (brief.confidence_score * 100) | int }}%</div>
+        </div>
+      </div>
+
+      <!-- Best Hook -->
+      <div class="best-hook">
+        <div class="hook-label">⚡ Best Hook (Use This)</div>
+        <div class="hook-text">"{{ brief.best_hook }}"</div>
+      </div>
+
+      <!-- Spoken Teleprompter Script -->
+      {% if brief.spoken_script %}
+      <div class="brief-section">
+        <div class="brief-section-title">🎙️ Teleprompter Shoot Script (45–60s Reel)</div>
+        <div class="teleprompter-box">
+          {% for beat in brief.spoken_script %}
+          <div class="script-beat">
+            <div class="beat-header">
+              <span class="beat-section">{{ beat.section }}</span>
+              {% if beat.on_screen_text %}<span class="beat-overlay">Overlay: {{ beat.on_screen_text }}</span>{% endif %}
+            </div>
+            <div class="beat-dialogue">"{{ beat.spoken_dialogue }}"</div>
+            <div class="beat-action">🎬 Action: {{ beat.on_camera_action }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Summary & Why It Matters -->
+      <div class="brief-section">
+        <div class="brief-section-title">📋 Summary</div>
+        <div class="brief-section-content">{{ brief.summary }}</div>
+      </div>
+
+      <div class="brief-section">
+        <div class="brief-section-title">💡 Why It Matters</div>
+        <div class="brief-section-content">{{ brief.why_it_matters }}</div>
+      </div>
+
+      <!-- Story Flow -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎭 Story Flow</div>
+        <ul class="brief-list">
+          {% for beat in brief.story_flow %}
+          <li>{{ beat }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Demo Steps (only if non-empty) -->
+      {% if brief.demo_steps %}
+      <div class="brief-section">
+        <div class="brief-section-title">🖥️ Demo Steps</div>
+        <ul class="brief-list">
+          {% for step in brief.demo_steps %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- Camera Plan -->
+      <div class="brief-section">
+        <div class="brief-section-title">📷 Camera Plan</div>
+        <div class="brief-section-content">{{ brief.camera_plan }}</div>
+      </div>
+
+      <!-- B-Roll -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎞️ B-Roll Suggestions</div>
+        <ul class="brief-list">
+          {% for suggestion in brief.broll_suggestions %}
+          <li>{{ suggestion }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Screen Recording Checklist -->
+      {% if brief.screen_recording_checklist %}
+      <div class="brief-section">
+        <div class="brief-section-title">🖱️ Screen Recording Checklist</div>
+        <ul class="brief-list">
+          {% for step in brief.screen_recording_checklist %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- On-Screen Text -->
+      <div class="brief-section">
+        <div class="brief-section-title">✏️ On-Screen Text Overlays</div>
+        <div class="tag-list">
+          {% for text in brief.on_screen_text %}
+          <span class="tag">{{ text }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Thumbnail & CTA -->
+      <div class="brief-section">
+        <div class="brief-section-title">🖼️ Thumbnail Text</div>
+        <div class="brief-section-content" style="font-size:18px; font-weight:800; color:#f0f6fc;">{{ brief.thumbnail_text }}</div>
+      </div>
+
+      <div class="brief-section">
+        <div class="cta-box">
+          <div class="cta-label">📣 Call to Action</div>
+          <div class="cta-text">{{ brief.cta }}</div>
+        </div>
+      </div>
+
+      <!-- Caption -->
+      <div class="brief-section">
+        <div class="brief-section-title">📝 Instagram Caption</div>
+        <div class="brief-section-content" style="background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:14px; white-space: pre-line; font-size:13px;">{{ brief.caption }}</div>
+      </div>
+
+      <!-- Hashtags -->
+      <div class="brief-section">
+        <div class="brief-section-title">🏷️ Hashtags</div>
+        <div class="tag-list">
+          {% for tag in brief.hashtags[:30] %}
+          <span class="tag hashtag">#{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- All 3 Hooks -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎣 All 3 Hook Variants</div>
+        {% for hook in brief.hooks %}
+        <div style="background:#21262d; border:1px solid #30363d; border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:13px; color:#c9d1d9;">
+          <span style="color:#5865f2; font-weight:700; font-size:11px; text-transform:uppercase; margin-right:8px;">HOOK {{ loop.index }}</span>{{ hook }}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- References -->
+      {% if brief.references %}
+      <div class="brief-section">
+        <div class="brief-section-title">🔗 Sources & References</div>
+        <div class="ref-list">
+          {% for ref in brief.references %}
+          <a href="{{ ref }}" target="_blank">{{ ref }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOP 5 TRENDS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="section-header" style="margin-top:40px">
+    <span class="icon">📊</span>
+    <h2>Top 5 AI Topics This Week</h2>
+  </div>
+  <div class="section-divider"></div>
+  <p style="color:#8b949e; font-size:13px; margin-bottom:16px;">Awareness only — no Reel Brief required for these.</p>
+
+  <div class="trend-list">
+    {% for trend in payload.top_5_trends %}
+    <div class="trend-item">
+      <div class="trend-rank {% if loop.index <= 3 %}top-3{% endif %}">#{{ trend.rank }}</div>
+      <div class="trend-content">
+        <h4>{{ trend.title }}</h4>
+        <p>{{ trend.explanation }}</p>
+        <span class="trend-score">Score: {{ "%.1f"|format(trend.weighted_score) }}/10 · {{ trend.source_count }} source{% if trend.source_count != 1 %}s{% endif %}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       EMERGING TRENDS
+  ═══════════════════════════════════════════════════════════ -->
+  {% if payload.emerging_trends %}
+  <div class="section-header" style="margin-top:40px">
+    <span class="icon">🔭</span>
+    <h2>Emerging Signals to Watch</h2>
+  </div>
+  <div class="section-divider"></div>
+  <div class="signal-grid">
+    {% for signal in payload.emerging_trends %}
+    <div class="signal-item">{{ signal }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════════
+       UPCOMING RELEASES
+  ═══════════════════════════════════════════════════════════ -->
+  {% if payload.upcoming_releases %}
+  <div class="section-header" style="margin-top:40px">
+    <span class="icon">🚀</span>
+    <h2>Upcoming AI Releases</h2>
+  </div>
+  <div class="section-divider"></div>
+  <div class="signal-grid">
+    {% for release in payload.upcoming_releases %}
+    <div class="signal-item" style="border-left-color:#f59e0b;">{{ release }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════════
+       UPCOMING EVENTS
+  ═══════════════════════════════════════════════════════════ -->
+  {% if payload.upcoming_events %}
+  <div class="section-header" style="margin-top:40px">
+    <span class="icon">📅</span>
+    <h2>Upcoming AI Events</h2>
+  </div>
+  <div class="section-divider"></div>
+  <div class="event-grid">
+    {% for event in payload.upcoming_events %}
+    <div class="event-item">{{ event }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="footer">
+    <p>Generated by <span class="platform-name">AI Content Intelligence Platform</span></p>
+    <p>Powered by OpenRouter · Sources: arXiv, HuggingFace, Reddit, HN, GitHub & more</p>
+    <p class="generated-at">Generated {{ payload.generated_at | format_date }}</p>
+  </div>
+
+</div>
+</body>
+</html>

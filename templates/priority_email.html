@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>PRIORITY AI Alert</title>
+  <style>
+    /* ── Reset ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.6; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Container ── */
+    .wrapper { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+
+    /* ── Priority Header ── */
+    .header { background: linear-gradient(135deg, #450a0a 0%, #1c0a0a 50%, #0d1117 100%); border: 1px solid #7f1d1d; border-radius: 16px; padding: 40px 32px; margin-bottom: 24px; text-align: center; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at center, rgba(239,68,68,0.08) 0%, transparent 70%); pointer-events: none; }
+
+    .urgency-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 24px; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; }
+    .urgency-CRITICAL { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; box-shadow: 0 0 20px rgba(220,38,38,0.4); }
+    .urgency-HIGH { background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; box-shadow: 0 0 20px rgba(234,88,12,0.3); }
+    .urgency-ELEVATED { background: linear-gradient(135deg, #ca8a04, #a16207); color: #fff; box-shadow: 0 0 20px rgba(202,138,4,0.3); }
+
+    .header h1 { font-size: 26px; font-weight: 800; color: #fef2f2; margin-bottom: 8px; }
+    .header .subtitle { color: #fca5a5; font-size: 14px; font-weight: 500; }
+    .header .detected-at { display: inline-block; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 6px 16px; margin-top: 14px; font-size: 13px; color: #fca5a5; }
+
+    /* ── Alert reason box ── */
+    .trigger-box { background: #161b22; border: 1px solid #7f1d1d; border-left: 4px solid #dc2626; border-radius: 0 12px 12px 0; padding: 18px 20px; margin-bottom: 24px; }
+    .trigger-box .trigger-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #f87171; margin-bottom: 8px; }
+    .trigger-box .trigger-text { font-size: 14px; color: #e6edf3; line-height: 1.7; }
+
+    /* ── Conditions met ── */
+    .conditions-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .condition-chip { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 10px 16px; flex: 1; min-width: 120px; text-align: center; }
+    .condition-chip .cond-label { font-size: 10px; color: #6ee7b7; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-weight: 600; }
+    .condition-chip .cond-score { font-size: 20px; font-weight: 800; color: #10b981; }
+
+    /* ── Section headers ── */
+    .section-header { display: flex; align-items: center; gap: 10px; margin: 32px 0 16px; }
+    .section-header h2 { font-size: 18px; font-weight: 700; color: #f0f6fc; }
+    .section-divider { height: 1px; background: linear-gradient(90deg, rgba(239,68,68,0.4), transparent); margin-bottom: 16px; }
+
+    /* ── Priority Brief Card ── */
+    .brief-card { background: #161b22; border: 1px solid #7f1d1d; border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+    .brief-card-header { background: linear-gradient(135deg, #1c0a0a 0%, #161b22 100%); border-bottom: 1px solid #7f1d1d; padding: 20px 24px; }
+    .brief-card-header .priority-label { display: inline-block; background: linear-gradient(135deg, #dc2626, #991b1b); border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .brief-card-header h3 { font-size: 22px; font-weight: 800; color: #fef2f2; margin-bottom: 6px; }
+    .brief-card-header .topic-label { color: #fca5a5; font-size: 13px; }
+    .brief-card-body { padding: 24px; }
+
+    /* ── All brief sections (same as weekly) ── */
+    .brief-section { margin-bottom: 20px; }
+    .brief-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #8b949e; margin-bottom: 8px; }
+    .brief-section-content { color: #c9d1d9; font-size: 14px; line-height: 1.7; }
+
+    .best-hook { background: linear-gradient(135deg, rgba(220,38,38,0.1), rgba(153,27,27,0.1)); border: 1px solid rgba(220,38,38,0.35); border-left: 3px solid #dc2626; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+    .best-hook .hook-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #f87171; margin-bottom: 6px; }
+    .best-hook .hook-text { font-size: 15px; font-weight: 600; color: #fef2f2; font-style: italic; }
+
+    .brief-list { list-style: none; }
+    .brief-list li { color: #c9d1d9; font-size: 14px; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; }
+    .brief-list li::before { content: '▸'; color: #dc2626; font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+    .metrics-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .metric-chip { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 8px 14px; text-align: center; flex: 1; min-width: 100px; }
+    .metric-chip .metric-label { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .metric-chip .metric-value { font-size: 16px; font-weight: 700; color: #f0f6fc; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.2); border-radius: 20px; padding: 3px 10px; font-size: 12px; color: #fca5a5; }
+    .tag.hashtag { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    .cta-box { background: linear-gradient(135deg, rgba(220,38,38,0.1), rgba(153,27,27,0.1)); border: 1px solid rgba(220,38,38,0.25); border-radius: 10px; padding: 14px 18px; margin-top: 4px; }
+    .cta-box .cta-label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .cta-box .cta-text { font-size: 14px; color: #c9d1d9; font-weight: 500; }
+
+    /* ── Teleprompter Script ── */
+    .teleprompter-box { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 14px; margin-top: 8px; }
+    .script-beat { background: #161b22; border: 1px solid #21262d; border-left: 3px solid #dc2626; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+    .script-beat:last-child { margin-bottom: 0; }
+    .beat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+    .beat-section { background: rgba(220,38,38,0.15); color: #f87171; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .beat-overlay { background: rgba(88,101,242,0.15); color: #a5b4fc; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 8px; }
+    .beat-dialogue { font-size: 14px; font-weight: 600; color: #f0f6fc; line-height: 1.6; margin-bottom: 6px; }
+    .beat-action { font-size: 12px; color: #8b949e; font-style: italic; }
+
+    .ref-list { display: flex; flex-direction: column; gap: 4px; }
+    .ref-list a { font-size: 12px; color: #58a6ff; word-break: break-all; }
+
+    /* ── Footer ── */
+    .footer { margin-top: 40px; padding: 24px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; text-align: center; }
+    .footer p { font-size: 12px; color: #8b949e; line-height: 1.7; }
+    .footer .platform-name { font-weight: 700; color: #dc2626; }
+    .footer .generated-at { margin-top: 8px; font-size: 11px; color: #484f58; }
+
+    @media (prefers-color-scheme: dark) { body { background: #0d1117 !important; } }
+    @media (max-width: 600px) {
+      .wrapper { padding: 12px 8px; }
+      .header { padding: 28px 20px; }
+      .header h1 { font-size: 20px; }
+      .brief-card-body { padding: 16px; }
+      .metrics-row { flex-direction: column; }
+      .conditions-grid { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PRIORITY HEADER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="header">
+    <div class="urgency-badge urgency-{{ payload.urgency_level }}">
+      🚨 {{ payload.urgency_level }} PRIORITY ALERT
+    </div>
+    <h1>{{ payload.reel_brief.title }}</h1>
+    <p class="subtitle">A major AI event has been detected requiring immediate content creation</p>
+    <div class="detected-at">⚡ Detected {{ payload.detected_at | format_date }}</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       WHY THIS TRIGGERED
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="trigger-box">
+    <div class="trigger-label">🎯 Why This Triggered</div>
+    <div class="trigger-text">{{ payload.trigger_reason }}</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       GATE CONDITIONS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="section-header">
+    <h2>✅ Priority Gate — All Conditions Passed</h2>
+  </div>
+  <div class="section-divider"></div>
+  <div class="conditions-grid">
+    {% for condition, score in payload.conditions_met.items() %}
+    <div class="condition-chip">
+      <div class="cond-label">{{ condition.replace('_', ' ') | title }}</div>
+      <div class="cond-score">{{ "%.1f"|format(score) }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PRIORITY REEL BRIEF
+  ═══════════════════════════════════════════════════════════ -->
+  {% set brief = payload.reel_brief %}
+  <div class="section-header">
+    <h2>🎬 Priority Reel Brief</h2>
+  </div>
+  <div class="section-divider"></div>
+
+  <div class="brief-card">
+    <div class="brief-card-header">
+      <div class="priority-label">🚨 Priority Reel</div>
+      <h3>{{ brief.title }}</h3>
+      <div class="topic-label">{{ brief.topic }}</div>
+    </div>
+    <div class="brief-card-body">
+
+      <!-- Metrics -->
+      <div class="metrics-row">
+        <div class="metric-chip">
+          <div class="metric-label">Duration</div>
+          <div class="metric-value">{{ brief.estimated_reel_length_seconds }}s</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Shoot Time</div>
+          <div class="metric-value">~{{ brief.estimated_shoot_time_minutes }}min</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Confidence</div>
+          <div class="metric-value" style="color:{% if brief.confidence_score >= 0.8 %}#10b981{% elif brief.confidence_score >= 0.6 %}#f59e0b{% else %}#ef4444{% endif %}">{{ (brief.confidence_score * 100) | int }}%</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-label">Urgency</div>
+          <div class="metric-value" style="font-size:12px; color:#f87171;">{{ payload.urgency_level }}</div>
+        </div>
+      </div>
+
+      <!-- Best Hook -->
+      <div class="best-hook">
+        <div class="hook-label">⚡ Best Hook — Post This NOW</div>
+        <div class="hook-text">"{{ brief.best_hook }}"</div>
+      </div>
+
+      <!-- Spoken Teleprompter Script -->
+      {% if brief.spoken_script %}
+      <div class="brief-section">
+        <div class="brief-section-title">🎙️ Teleprompter Shoot Script (45–60s Reel)</div>
+        <div class="teleprompter-box">
+          {% for beat in brief.spoken_script %}
+          <div class="script-beat">
+            <div class="beat-header">
+              <span class="beat-section">{{ beat.section }}</span>
+              {% if beat.on_screen_text %}<span class="beat-overlay">Overlay: {{ beat.on_screen_text }}</span>{% endif %}
+            </div>
+            <div class="beat-dialogue">"{{ beat.spoken_dialogue }}"</div>
+            <div class="beat-action">🎬 Action: {{ beat.on_camera_action }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Why it matters -->
+      <div class="brief-section">
+        <div class="brief-section-title">💡 Why It Matters (Act Fast)</div>
+        <div class="brief-section-content">{{ brief.why_it_matters }}</div>
+      </div>
+
+      <!-- Summary -->
+      <div class="brief-section">
+        <div class="brief-section-title">📋 Summary</div>
+        <div class="brief-section-content">{{ brief.summary }}</div>
+      </div>
+
+      <!-- Story Flow -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎭 Story Flow</div>
+        <ul class="brief-list">
+          {% for beat in brief.story_flow %}
+          <li>{{ beat }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Demo Steps -->
+      {% if brief.demo_steps %}
+      <div class="brief-section">
+        <div class="brief-section-title">🖥️ Demo Steps</div>
+        <ul class="brief-list">
+          {% for step in brief.demo_steps %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- Camera Plan -->
+      <div class="brief-section">
+        <div class="brief-section-title">📷 Camera Plan</div>
+        <div class="brief-section-content">{{ brief.camera_plan }}</div>
+      </div>
+
+      <!-- B-Roll -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎞️ B-Roll</div>
+        <ul class="brief-list">
+          {% for s in brief.broll_suggestions %}
+          <li>{{ s }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Screen Recording Checklist -->
+      {% if brief.screen_recording_checklist %}
+      <div class="brief-section">
+        <div class="brief-section-title">🖱️ Screen Recording Checklist</div>
+        <ul class="brief-list">
+          {% for step in brief.screen_recording_checklist %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- On-Screen Text -->
+      <div class="brief-section">
+        <div class="brief-section-title">✏️ On-Screen Text Overlays</div>
+        <div class="tag-list">
+          {% for text in brief.on_screen_text %}
+          <span class="tag">{{ text }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Thumbnail & CTA -->
+      <div class="brief-section">
+        <div class="brief-section-title">🖼️ Thumbnail Text</div>
+        <div class="brief-section-content" style="font-size:20px; font-weight:800; color:#fef2f2;">{{ brief.thumbnail_text }}</div>
+      </div>
+
+      <div class="brief-section">
+        <div class="cta-box">
+          <div class="cta-label">📣 Call to Action</div>
+          <div class="cta-text">{{ brief.cta }}</div>
+        </div>
+      </div>
+
+      <!-- Caption -->
+      <div class="brief-section">
+        <div class="brief-section-title">📝 Instagram Caption</div>
+        <div class="brief-section-content" style="background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:14px; white-space: pre-line; font-size:13px;">{{ brief.caption }}</div>
+      </div>
+
+      <!-- Hashtags -->
+      <div class="brief-section">
+        <div class="brief-section-title">🏷️ Hashtags</div>
+        <div class="tag-list">
+          {% for tag in brief.hashtags[:30] %}
+          <span class="tag hashtag">#{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- All Hooks -->
+      <div class="brief-section">
+        <div class="brief-section-title">🎣 All 3 Hook Variants</div>
+        {% for hook in brief.hooks %}
+        <div style="background:#21262d; border:1px solid #30363d; border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:13px; color:#c9d1d9;">
+          <span style="color:#dc2626; font-weight:700; font-size:11px; text-transform:uppercase; margin-right:8px;">HOOK {{ loop.index }}</span>{{ hook }}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- References -->
+      {% if brief.references %}
+      <div class="brief-section">
+        <div class="brief-section-title">🔗 Sources</div>
+        <div class="ref-list">
+          {% for ref in brief.references %}
+          <a href="{{ ref }}" target="_blank">{{ ref }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="footer">
+    <p>⚡ <span class="platform-name">Priority Alert</span> — AI Content Intelligence Platform</p>
+    <p>This alert fired because all 5 priority gate dimensions exceeded {{ 7.0 }}/10</p>
+    <p class="generated-at">Generated {{ payload.detected_at | format_date }}</p>
+  </div>
+
+</div>
+</body>
+</html>

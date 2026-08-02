@@ -1,0 +1,75 @@
+# ============================================================
+# RSS / Feed Sources for AI Content Intelligence Platform
+# ============================================================
+# Every source used by the ResearchAgent is declared here.
+# Add, remove, or swap feeds without touching Python code.
+# ============================================================
+
+# arXiv — three key CS categories
+arxiv:
+  cs.AI: "https://export.arxiv.org/rss/cs.AI"
+  cs.LG: "https://export.arxiv.org/rss/cs.LG"
+  cs.CL: "https://export.arxiv.org/rss/cs.CL"
+
+# HuggingFace blog (Scraped HTML)
+huggingface:
+  blog: "https://huggingface.co/blog"
+
+# Papers With Code — latest state-of-the-art results
+papers_with_code:
+  rss: "https://paperswithcode.com/latest.rss"
+
+# OpenAI
+openai:
+  release_notes_rss: "https://openai.com/products/release-notes/rss.xml"
+  news_rss: "https://openai.com/news/rss.xml"
+  research_url: "https://openai.com/research/index/"
+
+# Anthropic — news & feature announcements (Scraped HTML)
+anthropic:
+  news_url: "https://www.anthropic.com/news"
+
+# Google DeepMind — official blog (Scraped HTML)
+deepmind:
+  blog_url: "https://deepmind.google/blog/"
+
+# Meta AI Research — official blog (Scraped HTML)
+meta_ai:
+  blog_url: "https://ai.meta.com/blog/"
+
+# Microsoft AI Blog
+microsoft_ai:
+  rss: "https://blogs.microsoft.com/feed/"
+
+# Hacker News — AI-tagged posts with ≥50 points
+hackernews:
+  rss: "https://hnrss.org/frontpage?q=AI&points=50"
+
+# Reddit — RSS feeds with custom headers
+reddit:
+  subreddits:
+    - MachineLearning
+    - artificial
+    - LocalLLaMA
+    - ChatGPT
+    - singularity
+
+# The Rundown AI newsletter
+the_rundown:
+  rss: "https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml"
+
+# Ben's Bites newsletter
+bens_bites:
+  rss: "https://www.bensbites.com/feed"
+
+# Product Hunt — AI category
+product_hunt:
+  rss: "https://www.producthunt.com/feed?category=artificial-intelligence"
+
+# Y Combinator Blog
+ycombinator:
+  rss: "https://www.ycombinator.com/blog/rss"
+
+# dev.to Developer Posts
+dev_to:
+  rss: "https://dev.to/feed"

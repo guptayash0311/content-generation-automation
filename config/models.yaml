@@ -1,0 +1,17 @@
+# ============================================================
+# LLM Model Configuration for AI Content Intelligence Platform
+# ============================================================
+# Change models here without touching any Python code.
+# All values must be valid OpenRouter model identifiers.
+# See https://openrouter.ai/models for available models.
+# ============================================================
+
+# Used by TrendAnalysisAgent — fast, high-context, structured output
+analysis_model: "google/gemini-2.5-flash"
+
+# Used by RankingAgent — consistent JSON scoring
+ranking_model: "google/gemini-2.5-flash"
+
+# Used by BriefGenerationAgent — high quality creative output
+brief_model: "google/gemini-2.5-flash"
+

@@ -1,0 +1,58 @@
+name: Priority Content Radar
+
+on:
+  # Every 3 days at 08:00 IST = 02:30 UTC
+  # Note: cron runs every 3rd day of the month; GitHub Actions doesn't support
+  # "every N days" natively, so we use */3 (days 1,4,7,10...) as the closest approximation.
+  schedule:
+    - cron: '30 2 */3 * *'
+
+  # Manual trigger for testing and on-demand runs
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no email sent)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  priority-pipeline:
+    name: Run Priority Content Radar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Priority Pipeline
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          LOG_LEVEL: INFO
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python main.py --workflow priority ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+
+      - name: Upload database artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-radar-db-priority-${{ github.run_number }}
+          path: data/content_radar.db
+          retention-days: 14
+          if-no-files-found: ignore
