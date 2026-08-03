@@ -185,7 +185,8 @@ class OpenRouterService:
 
                     extra_body = {}
                     if len(candidate_models) > 1:
-                        extra_body["models"] = candidate_models[model_idx:]
+                        # OpenRouter API allows a maximum of 3 items in the 'models' fallback array
+                        extra_body["models"] = candidate_models[model_idx : model_idx + 3]
 
                     response = self._client.chat.completions.create(
                         model=current_model,

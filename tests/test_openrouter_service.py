@@ -164,3 +164,29 @@ class TestOpenRouterService:
         # Check that the second call attempted the fallback model
         assert mock_create.call_args_list[1].kwargs["model"] == "fallback/model-1"
 
+    def test_complete_caps_extra_body_models_to_3(self):
+        service = OpenRouterService(
+            api_key="test-key",
+            base_url="https://openrouter.ai/api/v1",
+            timeout=10,
+            max_retries=1,
+            fallback_models=["fb1", "fb2", "fb3", "fb4", "fb5"],
+        )
+
+        with patch.object(
+            service._client.chat.completions, "create",
+            return_value=self._mock_response("Success"),
+        ) as mock_create:
+            service.complete(
+                model="primary/model",
+                system_prompt="System",
+                user_message="User",
+            )
+
+        extra_body = mock_create.call_args.kwargs.get("extra_body")
+        assert extra_body is not None
+        assert "models" in extra_body
+        assert len(extra_body["models"]) <= 3
+        assert extra_body["models"] == ["primary/model", "fb1", "fb2"]
+
+
