@@ -125,3 +125,42 @@ class TestOpenRouterService:
                     system_prompt="Return something.",
                     user_message="Test.",
                 )
+
+    def test_complete_switches_to_fallback_on_429(self):
+        from openai import RateLimitError
+        from httpx import Response, Request
+
+        service = OpenRouterService(
+            api_key="test-key",
+            base_url="https://openrouter.ai/api/v1",
+            timeout=10,
+            max_retries=1,
+            fallback_models=["fallback/model-1", "fallback/model-2"],
+        )
+
+        mock_req = Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+        mock_resp = Response(429, request=mock_req)
+        rate_limit_err = RateLimitError(
+            message="Rate limit exceeded",
+            response=mock_resp,
+            body={"error": {"message": "Rate limit exceeded"}},
+        )
+
+        success_response = self._mock_response("Fallback response success")
+
+        # First call for primary model raises 429, second call for fallback model succeeds
+        with patch.object(
+            service._client.chat.completions, "create",
+            side_effect=[rate_limit_err, success_response],
+        ) as mock_create:
+            result = service.complete(
+                model="primary/model",
+                system_prompt="System",
+                user_message="User",
+            )
+
+        assert result == "Fallback response success"
+        assert mock_create.call_count == 2
+        # Check that the second call attempted the fallback model
+        assert mock_create.call_args_list[1].kwargs["model"] == "fallback/model-1"
+

@@ -7,11 +7,19 @@
 # ============================================================
 
 # Used by TrendAnalysisAgent — fast, high-context, structured output
-analysis_model: "google/gemini-2.5-flash"
+analysis_model: "google/gemini-3.6-flash"
 
 # Used by RankingAgent — consistent JSON scoring
-ranking_model: "google/gemini-2.5-flash"
+ranking_model: "google/gemini-3-flash-preview"
 
 # Used by BriefGenerationAgent — high quality creative output
-brief_model: "google/gemini-2.5-flash"
+brief_model: "google/gemini-3.6-flash"
+
+# Fallback models used when primary models encounter 429 rate limit or quota errors
+fallback_models:
+  - "google/gemini-2.5-flash"
+  - "google/gemini-3.5-flash-lite"
+  - "meta-llama/llama-3.1-8b-instruct"
+  - "deepseek/deepseek-v4-flash"
+
 

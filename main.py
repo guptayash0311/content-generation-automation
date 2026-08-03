@@ -43,6 +43,7 @@ def _build_core_services(settings: Settings):
         base_url=settings.openrouter_base_url,
         timeout=settings.llm_timeout,
         max_retries=settings.max_retries,
+        fallback_models=settings.models.get("fallback_models", []),
     )
     smtp = SMTPService(
         host=settings.smtp_host,

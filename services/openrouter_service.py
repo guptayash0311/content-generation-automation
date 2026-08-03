@@ -16,13 +16,13 @@ Features:
 from __future__ import annotations
 
 import json
+import time
 from typing import Type, TypeVar
 
 from openai import APIError, APITimeoutError, OpenAI, RateLimitError
 from pydantic import BaseModel
 
 from utils.logger import get_logger
-from utils.retry import with_retry
 
 logger = get_logger(__name__)
 
@@ -37,13 +37,14 @@ _OPENROUTER_EXTRA_HEADERS = {
 
 class OpenRouterService:
     """
-    OpenRouter API client with retry, timeout, and structured JSON output.
+    OpenRouter API client with retry, timeout, structured JSON output, and fallback model routing.
 
     Args:
         api_key: Your OpenRouter API key.
         base_url: OpenRouter API base URL (default: https://openrouter.ai/api/v1).
         timeout: Per-request timeout in seconds.
-        max_retries: Maximum retry attempts on transient errors.
+        max_retries: Maximum retry attempts on transient errors per model.
+        fallback_models: Optional list of fallback OpenRouter model IDs to use on rate limits (429) or quota errors.
     """
 
     def __init__(
@@ -52,8 +53,10 @@ class OpenRouterService:
         base_url: str = "https://openrouter.ai/api/v1",
         timeout: int = 90,
         max_retries: int = 3,
+        fallback_models: list[str] | None = None,
     ) -> None:
         self._max_retries = max_retries
+        self._fallback_models = fallback_models or []
         self._client = OpenAI(
             api_key=api_key,
             base_url=base_url,
@@ -87,7 +90,7 @@ class OpenRouterService:
             Raw assistant response string.
 
         Raises:
-            RuntimeError: If all retry attempts fail.
+            RuntimeError: If all retry attempts and fallback models fail.
         """
         return self._complete_with_retry(
             model=model,
@@ -151,13 +154,6 @@ class OpenRouterService:
     # Internal implementation
     # ------------------------------------------------------------------
 
-    @with_retry(
-        max_attempts=3,
-        base_delay=2.0,
-        max_delay=30.0,
-        backoff_factor=2.0,
-        exceptions=(APIError, APITimeoutError, RateLimitError, RuntimeError),
-    )
     def _complete_with_retry(
         self,
         model: str,
@@ -166,34 +162,102 @@ class OpenRouterService:
         temperature: float,
         max_tokens: int,
     ) -> str:
-        """Internal completion call — retry decorator is applied here."""
-        logger.debug(
-            "LLM call: model=%s, temp=%.2f, max_tokens=%d, "
-            "system=%d chars, user=%d chars",
-            model, temperature, max_tokens, len(system_prompt), len(user_message),
-        )
+        """
+        Internal completion call with automatic retries and fallback model switching on 429/quota errors.
+        """
+        # Assemble candidate model order: requested model first, followed by fallbacks
+        candidate_models = [model]
+        for fb in self._fallback_models:
+            if fb not in candidate_models:
+                candidate_models.append(fb)
 
-        response = self._client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_message},
-            ],
-            temperature=temperature,
-            max_tokens=max_tokens,
-        )
+        last_exception: Exception | None = None
 
-        content = response.choices[0].message.content
-        if not content:
-            raise RuntimeError(f"Empty response from model '{model}'")
+        for model_idx, current_model in enumerate(candidate_models):
+            delay = 2.0
+            for attempt in range(1, self._max_retries + 1):
+                try:
+                    logger.debug(
+                        "LLM call: model=%s (candidate %d/%d, attempt %d/%d), temp=%.2f, max_tokens=%d",
+                        current_model, model_idx + 1, len(candidate_models),
+                        attempt, self._max_retries, temperature, max_tokens,
+                    )
 
-        logger.debug(
-            "LLM response: %d chars, model_used=%s, finish_reason=%s",
-            len(content),
-            response.model,
-            response.choices[0].finish_reason,
-        )
-        return content
+                    extra_body = {}
+                    if len(candidate_models) > 1:
+                        extra_body["models"] = candidate_models[model_idx:]
+
+                    response = self._client.chat.completions.create(
+                        model=current_model,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_message},
+                        ],
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        extra_body=extra_body if extra_body else None,
+                    )
+
+                    content = response.choices[0].message.content
+                    if not content:
+                        raise RuntimeError(f"Empty response from model '{current_model}'")
+
+                    if current_model != model:
+                        logger.info(
+                            "Successfully fell back to model '%s' (originally requested: '%s')",
+                            current_model, model,
+                        )
+
+                    logger.debug(
+                        "LLM response: %d chars, model_used=%s, finish_reason=%s",
+                        len(content),
+                        getattr(response, "model", current_model),
+                        response.choices[0].finish_reason,
+                    )
+                    return content
+
+                except (RateLimitError, APITimeoutError, APIError, RuntimeError) as exc:
+                    last_exception = exc
+                    is_rate_limit = (
+                        isinstance(exc, RateLimitError)
+                        or (isinstance(exc, APIError) and getattr(exc, "status_code", None) == 429)
+                        or "429" in str(exc)
+                        or "rate limit" in str(exc).lower()
+                        or "quota" in str(exc).lower()
+                    )
+
+                    if is_rate_limit:
+                        logger.warning(
+                            "Rate limit / 429 error for model '%s' (attempt %d/%d): %s.",
+                            current_model, attempt, self._max_retries, exc,
+                        )
+                        if model_idx < len(candidate_models) - 1:
+                            next_model = candidate_models[model_idx + 1]
+                            logger.warning(
+                                "Switching to fallback model '%s' due to rate limit on '%s'.",
+                                next_model, current_model,
+                            )
+                            time.sleep(1.0)
+                            break
+
+                    if attempt < self._max_retries:
+                        sleep_time = min(delay, 30.0)
+                        logger.warning(
+                            "Attempt %d/%d failed for model '%s': %s. Retrying in %.1fs.",
+                            attempt, self._max_retries, current_model, exc, sleep_time,
+                        )
+                        time.sleep(sleep_time)
+                        delay *= 2.0
+                    else:
+                        logger.error(
+                            "All %d retries exhausted for model '%s'. Error: %s",
+                            self._max_retries, current_model, exc,
+                        )
+
+        if last_exception:
+            raise last_exception
+        raise RuntimeError(f"LLM completion failed for model '{model}' with no response.")
+
 
     def _parse_and_validate(self, raw: str, response_model: Type[T]) -> T:
         """
